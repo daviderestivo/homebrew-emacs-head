@@ -36,14 +36,19 @@ jobs:
       HOMEBREW_EMACS_HEAD_GITHUB_REPOSITORY_REF: ${{ github.head_ref || github.ref }}
 
     steps:
-    - uses: actions/checkout@v7
+      - name: Update Homebrew
+        run: brew update
 
-    - name: Build emacs-head@29 ${{ matrix.build_opts }}
-      run: |
-        export HOMEBREW_DEVELOPER=1
-        brew install emacs-head@29.rb ${{ matrix.build_opts }} --verbose
-      working-directory: Formula
+      - name: Trust emacs-head tap
+        run: brew trust daviderestivo/emacs-head
 
-    - name: Test installation
-      run: $(brew --prefix)/bin/emacs --batch --eval='(print (+ 2 2))'
-      working-directory: Formula
+      - name: Tap emacs-head
+        run: brew tap daviderestivo/emacs-head
+
+      - name: Build emacs-head@29 ${{ matrix.build_opts }}
+        run: |
+          export HOMEBREW_DEVELOPER=1
+          brew install emacs-head@29 ${{ matrix.build_opts }} --verbose
+
+      - name: Test installation
+        run: $(brew --prefix)/bin/emacs --batch --eval='(print (+ 2 2))'
